@@ -3,15 +3,15 @@ from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin
 
 
-def crawl(root, iteration_depth=5):
+def crawl(root, iteration_depth=5) -> dict:
     agenda = [root] # what to crawl next
     pages_seen = {root} #set, bc every element only once and search effective
-    results = {}
-    original_iterations = iteration_depth
+    results = {} # that will be the dictionary the function returns
+    original_iterations = iteration_depth # store the arg for the print later
     
-    while agenda and iteration_depth > 0: #crawler skeleton, while agenda not empty and iteration_depth 
+    while agenda and iteration_depth > 0: #crawler skeleton, while agenda not empty and iteration_depth not 0
         
-        url = agenda.pop()
+        url = agenda.pop() #take url from agenda
         iteration_depth -= 1
 
 
