@@ -8,7 +8,13 @@ from crawler import crawl
 #
 # The "stored" attribute is used for all parts that we want to be able to fully retrieve from the index
 #
-schema = Schema(url=ID(stored=True), title=TEXT(stored=True), content=TEXT) #ID creates an Index of the complete URL
+schema = Schema(
+    url=ID(stored=True),
+    title=TEXT(stored=True),
+    content=TEXT,
+    word_counts=STORED,
+    total_word_count=STORED
+)
 
 # IMPORTANT: create directory first!
 #cd "Task_2_search engine"

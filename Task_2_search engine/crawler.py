@@ -1,3 +1,6 @@
+import re
+from collections import Counter
+
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin
@@ -31,11 +34,17 @@ def crawl(root, iteration_depth=5) -> dict:
         soup = BeautifulSoup(r.content, "html.parser")
         title = soup.title.get_text(" ", strip=True) if soup.title else r.url
         main = soup.find("main") or soup.body or soup
+        content = main.get_text(" ", strip=True)
+        words = re.findall(r"[^\W\d_]+", content.lower()) #findall looks for everything that matches the conditions
+
+        # [^\W\d_] --> everything that is not space, numbers, _ ; r is Regex, + adds up in Regex
 
         results[r.url] = {
             "url": r.url,
             "title": title,
-            "content": main.get_text(" ", strip=True),
+            "content": content,
+            "word_counts": dict(Counter(words)), # Counter({'sprache': 2, 'wörter': 1}) -> dict of all words
+            "total_word_count" : len(words),
         }
         for link in soup.select("a[href]"): #take certain parts out of sth via .select() to access the links
 
