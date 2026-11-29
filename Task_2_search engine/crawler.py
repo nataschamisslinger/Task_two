@@ -51,7 +51,7 @@ def crawl(root, iteration_depth=5):
     return results
 
 #test:
-crawl("https://www.uni-osnabrueck.de/fb8/en/ikw")
+#crawl("https://www.uni-osnabrueck.de/fb8/en/ikw")
 
 #all the found links need to ge added to the agenda ONCE
 #--> some kind of check necessary --> pages_seen √
