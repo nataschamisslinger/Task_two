@@ -2,14 +2,14 @@ from flask import Flask, request
 
 app = Flask(__name__)
 
-search_words = ["apple", "banana", "dragonfruit"]
+search_words = ["apple", "banana", "dragonfruit", "mango"]
 
 @app.route("/")
 def home():
     return """
     <form action="/search" method="get">
-        <input type="text" name="q" palceholder="Search here..." required>
-        <button type="submit">Search</button>
+        <input type="text" name="q" placeholder="Search here..." required>
+        <button type="submit">GO!</button>
     </form>
     """
 
