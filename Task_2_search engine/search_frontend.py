@@ -1,8 +1,10 @@
 from flask import Flask, request
+from searchengine import search as whoosh_search
+from html import escape
 
 app = Flask(__name__)
 
-search_words = ["apple", "banana", "dragonfruit", "mango"]
+search_words = ["student", "banana", "dragonfruit", "mango"]
 
 @app.route("/")
 def home():
@@ -17,14 +19,16 @@ def home():
 def search(): 
     
     query = request.args.get("q", "").strip().lower()
-    matches = [item for item in search_words if query in item.lower()] if query else[]
+    matches = whoosh_search(query) if query else []
 
-    results_html = "".join(f"<li>{item}</li>" for item in matches)
-    return f"""
-    <p>Results for: <strong>{query}</strong></p>
-    <ul>{results_html or "<li>No matches found.</li>"}</ul>
-    <a href="/">Back to search</a>
-    """
+    results_html = "".join(
+    f'<li><a href="{escape(item["url"], quote=True)}">'
+    f'{escape(item["title"])}</a> '
+    f'(Score: {item["score"]:.3f})</li>'
+    for item in matches
+    )
+
+    return {"results": matches}
 
 if __name__ == "__main__":
     app.run(debug=True)
