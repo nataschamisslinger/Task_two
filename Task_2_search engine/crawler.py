@@ -4,7 +4,7 @@ from collections import Counter
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin
-
+#test
 
 def crawl(root, iteration_depth=5) -> dict:
     agenda = [root] # what to crawl next
