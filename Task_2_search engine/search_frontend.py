@@ -5,6 +5,7 @@ from html import escape
 app = Flask(__name__)
 
 search_words = ["student", "banana", "dragonfruit", "mango"]
+#test
 
 #Startpage with search bar and design elements
 @app.route("/")
