@@ -8,10 +8,19 @@ from crawler import crawl
 #
 # The "stored" attribute is used for all parts that we want to be able to fully retrieve from the index
 #
+
+input = # input Searchbar
+
+if input is None:
+    key_url = "https://www.uni-osnabrueck.de/fb8/en/ikw"
+else:
+    key_url = str(input)
+
+
 schema = Schema(
     url=ID(stored=True),
     title=TEXT(stored=True),
-    content=TEXT,
+    content=TEXT (stored=True),
     word_counts=STORED,
     total_word_count=STORED
 )
@@ -21,20 +30,37 @@ schema = Schema(
 #mkdir -p indexdir
 #python index.py
 
+ix = create_in("indexdir", schema) #directory must be created beforehand, see above
+writer = ix.writer() #initialize writer
 
-# Create an index in the directory indexdr (the directory must already exist!)
-ix = create_in("indexdir", schema) #directory must be created beforehand
-writer = ix.writer()
+def write_ix(key_url):
 
-pages = crawl("https://www.uni-osnabrueck.de/fb8/en/ikw") #default setting is 5 iterations, can be set with crawl("url", iterations)
+    pages = crawl(key_url, 50) #default setting is 5 iterations, can be set with crawl("url", iterations)
 
-for page in pages.values():
-    writer.add_document(**page)
+    # pages is the resulting dictionary from the function crawl()
+    for page in pages.values():
+        writer.add_document(**page)
 
-writer.commit()
+    writer.commit() # commit to index (I guess)
 
-#test
-print("Pages in Index:", ix.doc_count())
+    #test
+    print("Pages in Index:", ix.doc_count())
+
+if key_url not in ix:
+    write_ix(key_url)
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 # Retrieving data --> part of the search algo
 #from whoosh.qparser import QueryParser

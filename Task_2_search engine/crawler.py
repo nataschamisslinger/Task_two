@@ -43,7 +43,7 @@ def crawl(root, iteration_depth=5) -> dict:
             "url": r.url,
             "title": title,
             "content": content,
-            "word_counts": dict(Counter(words)), # Counter({'sprache': 2, 'wörter': 1}) -> dict of all words
+            "word_counts": dict(Counter(words)), # creates a word count dict eg: Counter({'sprache': 2, 'wörter': 1}) -> dict of all words
             "total_word_count" : len(words),
         }
         for link in soup.select("a[href]"): #take certain parts out of sth via .select() to access the links
