@@ -1,77 +1,47 @@
-from whoosh.index import create_in
-from whoosh.fields import *
+"""Build and reuse a Whoosh index for one fixed website."""
+from pathlib import Path
+
+from whoosh.fields import ID, STORED, TEXT, Schema
+from whoosh.index import create_in, exists_in
+
 from crawler import crawl
 
-# Here, the structure of index entires is defined. You can add more fields with metadata, computed values etc.,
-# and use them for searching and ranking. 
-# We only use a title and a text. (now also url)
-#
-# The "stored" attribute is used for all parts that we want to be able to fully retrieve from the index
-#
+# Change this URL to the website your team wants to search.
+ROOT_URL = "https://www.uni-osnabrueck.de/fb8/en/ikw"
+MAX_PAGES = 20  # crawler.py currently treats iteration_depth as a page limit
+INDEX_DIR = Path(__file__).resolve().parent / "indexdir"
 
-input = # input Searchbar
-
-if input is None:
-    key_url = "https://www.uni-osnabrueck.de/fb8/en/ikw"
-else:
-    key_url = str(input)
-
-
-schema = Schema(
+SCHEMA = Schema(
     url=ID(stored=True),
     title=TEXT(stored=True),
-    content=TEXT (stored=True),
+    content=TEXT,  # searchable, but full text not stored twice
     word_counts=STORED,
-    total_word_count=STORED
+    total_word_count=STORED,
 )
 
-# IMPORTANT: create directory first!
-#cd "Task_2_search engine"
-#mkdir -p indexdir
-#python index.py
 
-ix = create_in("indexdir", schema) #directory must be created beforehand, see above
-writer = ix.writer() #initialize writer
+def build_index(force=False):
+    """Build the index once; reuse it for later searches."""
+    INDEX_DIR.mkdir(parents=True, exist_ok=True)
 
-def write_ix(key_url):
+    if exists_in(str(INDEX_DIR)) and not force:
+        print("Existing index found; skipping crawling.")
+        return str(INDEX_DIR)
 
-    pages = crawl(key_url, 50) #default setting is 5 iterations, can be set with crawl("url", iterations)
+    pages = crawl(ROOT_URL, iteration_depth=MAX_PAGES)
+    if not pages:
+        raise RuntimeError("The crawler did not return any pages.")
 
-    # pages is the resulting dictionary from the function crawl()
+    # create_in replaces the old index when force=True.
+    ix = create_in(str(INDEX_DIR), SCHEMA)
+    writer = ix.writer()
     for page in pages.values():
         writer.add_document(**page)
+    writer.commit()
 
-    writer.commit() # commit to index (I guess)
-
-    #test
-    print("Pages in Index:", ix.doc_count())
-
-if key_url not in ix:
-    write_ix(key_url)
+    print(f"Indexed {ix.doc_count()} pages from {ROOT_URL}")
+    return str(INDEX_DIR)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-# Retrieving data --> part of the search algo
-#from whoosh.qparser import QueryParser
-#with ix.searcher() as searcher:
-    # find entries with the words 'first' AND 'last'
-    #query = QueryParser("content", ix.schema).parse("first last")
-    #results = searcher.search(query)
-
-    # print all results
-    #for r in results:
-        #print(r)
-        
-
-
+if __name__ == "__main__":
+    build_index()

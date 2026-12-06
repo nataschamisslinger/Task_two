@@ -18,12 +18,16 @@ def crawl(root, iteration_depth=5) -> dict:
         iteration_depth -= 1
 
 
-        # Get the page
-        r = requests.get(
+        try:
+            r = requests.get(
             url,
             headers={"User-Agent": "AIWebPageCheck/1.0"},
             timeout=15,
-        )
+            )
+
+        except requests.RequestException as e:
+            print(f"Error while crawling {url}: {e}")
+            continue
 
         # Check the status code and skip if not 200 OK
         print("Get", r.status_code, r.url)

@@ -1,42 +1,34 @@
-#Die Searchengine geht durch den von Index.py erhaltenen Index durch und sucht nach
-#Einträgen, welche alle ausgewählten Suchbegriffe enthalten. Danach werden die TF-IDF Werte
-#addiert und sortiert. 
+"""Search the saved Whoosh index without crawling again."""
+from whoosh import scoring
+from whoosh.index import open_dir
+from whoosh.query import And, Term
+
+from index import INDEX_DIR
 
 
-
-def search(search_words, index):
-    if not search_words:
+def search(search_text):
+    """Return matching pages sorted by descending TF-IDF score."""
+    if not search_text.strip():
         return []
 
-    for word in search_words:
-        if word not in index:
-            return []
+    ix = open_dir(str(INDEX_DIR))
 
-    matching_pages = set(index[search_words[0]])
+    # Use Whoosh's own analyzer, so searches use the same word
+    # normalization (including stop words) as the index.
+    tokens = [token.text for token in ix.schema["content"].analyzer(search_text)]
+    if not tokens:
+        return []
 
-    for word in search_words[1:]:
-        matching_pages &= set(index[word])
+    # All indexed query words must occur in a matching page.
+    query = And([Term("content", token) for token in dict.fromkeys(tokens)])
 
-        scores = {}
-
-    for page in matching_pages:
-        scores[page] = 0
-
-        for word in search_words:
-            scores[page] += index[word][page]
-
-    ranked_pages = sorted(
-        scores,
-        key=scores.get,
-        reverse=True
-    )
-
-    return ranked_pages
-
-if __name__ == "__main__":
-    test_index = {
-        "python": {"A": 0.3, "B": 0.1},
-        "programming": {"A": 0.2, "B": 0.4, "C": 0.5}
-    }
-
-    print(search(["python", "programming"], test_index))
+    with ix.searcher(weighting=scoring.TF_IDF()) as searcher:
+        results = searcher.search(query, limit=None)
+        return [
+            {
+                "url": hit["url"],
+                "title": hit["title"],
+                "score": hit.score,
+            }
+            for hit in results
+        ]
