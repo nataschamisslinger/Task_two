@@ -9,11 +9,19 @@ search_words = ["student", "banana", "dragonfruit", "mango"]
 @app.route("/")
 def home():
     return """
-    <form action="/search" method="get">
-        <input type="text" name="q" placeholder="Search here..." required>
-        <button type="submit">GO!</button>
-    </form>
-    """
+    <head>
+    <title>OsnaSearch</title>
+    </head>
+    <body style= "display:flex; flex-direction:column; justify-content: center; align-items: center; height:100vh; margin:0;">
+        <img src='https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Peacock_Plumage.jpg/500px-Peacock_Plumage.jpg'>
+        <h1 style= "margin:0; font-size=28px;">OsnaSearch</h1>
+        <h2>..your search bar of trust!</h2>
+        <form action="/search" method="get">
+            <input type="text" name="q" placeholder="Search here..." required>
+            <button type="submit">GO!</button>
+        </form>
+    </body>    
+        """
 
 @app.route("/search")
 def search(): 
