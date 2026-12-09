@@ -46,13 +46,13 @@ def search():
     </head>
     <body style="background-color:#E3F4FF">
         <form action="/search" method="get">
-            <input type="text" name="q" placeholder="New search.." required style="width:320px; height:38px; padding:0 32px; font-size:28px">
+            <input type="text" name="q" placeholder="New search.." required style="width:320px; height:38px; font-size:28px">
             <button type="submit" style="width:66px; height:38px; font-size:28px" >GO!</button>
         </form>
 
         <p>Search results for: <strong>{query}</strong></p>
         <ul>{results_html or "<li>No matches found.</li>"}</ul>
-        <a href="/">Back to search</a>
+        <a href="/">Back to main page</a>
     </body>
     """
 
