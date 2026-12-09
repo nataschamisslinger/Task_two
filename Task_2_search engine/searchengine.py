@@ -1,7 +1,7 @@
 """Search the saved Whoosh index without crawling again."""
 from whoosh import scoring
 from whoosh.index import open_dir
-from whoosh.query import And, Term
+from whoosh.query import And, Or, Term
 
 from index import INDEX_DIR
 
@@ -13,15 +13,21 @@ def search(search_text):
 
     ix = open_dir(str(INDEX_DIR))
 
-    # Use Whoosh's own analyzer, so searches use the same word
-    # normalization (including stop words) as the index.
-    tokens = [token.text for token in ix.schema["content"].analyzer(search_text)]
+    # Using Whoosh's own analyzer (from content-field) 
+    # normalization (like removing stop words) as the index.
+    tokens = [token.text for token in ix.schema["content"].analyzer(search_text)] # Takes the analyzer from the content-Field das was declared as "TEXT"
     if not tokens:
         return []
 
-    # All indexed query words must occur in a matching page.
-    query = And([Term("content", token) for token in dict.fromkeys(tokens)])
-
+    # All indexed query words must occur in a matching page, the Or allows both title and content but boosts the title
+    query = And([
+    Or([
+        Term("title", token, boost=2.0), 
+        Term("content", token),
+    ])
+    for token in dict.fromkeys(tokens)
+])
+     
     with ix.searcher(weighting=scoring.TF_IDF()) as searcher:
         results = searcher.search(query, limit=None)
         return [

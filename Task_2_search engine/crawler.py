@@ -48,7 +48,7 @@ def crawl(root, iteration_depth=5) -> dict:
             "title": title,
             "content": content,
             "word_counts": dict(Counter(words)), # creates a word count dict eg: Counter({'sprache': 2, 'wörter': 1}) -> dict of all words
-            "total_word_count" : len(words),
+            "total_word_count" : len(words), # woosh has a TF_IDF_scoring, so porb not necassary
         }
         for link in soup.select("a[href]"): #take certain parts out of sth via .select() to access the links
 

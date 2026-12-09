@@ -6,11 +6,11 @@ from whoosh.index import create_in, exists_in
 
 from crawler import crawl
 
-# Change this URL to the website your team wants to search.
 ROOT_URL = "https://www.uni-osnabrueck.de/fb8/en/ikw"
-MAX_PAGES = 20  # crawler.py currently treats iteration_depth as a page limit
-INDEX_DIR = Path(__file__).resolve().parent / "indexdir"
+MAX_PAGES = 50  # crawler.py currently treats iteration_depth as a page limit
+INDEX_DIR = Path(__file__).resolve().parent / "indexdir" # find the path to indexdir on your computer
 
+# whoosh schema:
 SCHEMA = Schema(
     url=ID(stored=True),
     title=TEXT(stored=True),
@@ -21,26 +21,25 @@ SCHEMA = Schema(
 
 
 def build_index(force=False):
-    """Build the index once; reuse it for later searches."""
-    INDEX_DIR.mkdir(parents=True, exist_ok=True)
+    """Rebuild an existing index or create one with force=True."""
+    if not force: # important that index can be initialized if not 
+        if not INDEX_DIR.is_dir() or not exists_in(str(INDEX_DIR)): #indexdir must already exist
+            raise FileNotFoundError("indexdir not found, please create an index first. You could use: mkdir -p indexdir")
+        print("Existing index found.")
 
-    if exists_in(str(INDEX_DIR)) and not force:
-        print("Existing index found; skipping crawling.")
-        return str(INDEX_DIR)
-
-    pages = crawl(ROOT_URL, iteration_depth=MAX_PAGES)
+    pages = crawl(ROOT_URL, iteration_depth=MAX_PAGES) # crawl the root url
     if not pages:
-        raise RuntimeError("The crawler did not return any pages.")
+        raise RuntimeError("The crawler did not return any pages.") # if no pages found, return an error
 
-    # create_in replaces the old index when force=True.
-    ix = create_in(str(INDEX_DIR), SCHEMA)
-    writer = ix.writer()
+    INDEX_DIR.mkdir(parents=True, exist_ok=True)
+    ix = create_in(str(INDEX_DIR), SCHEMA) # the index is overwirtten and done again with every call
+    writer = ix.writer() #initialize a writer
     for page in pages.values():
-        writer.add_document(**page)
-    writer.commit()
-
+        writer.add_document(**page) #add to index
+    writer.commit() # commit to index
     print(f"Indexed {ix.doc_count()} pages from {ROOT_URL}")
     return str(INDEX_DIR)
+
 
 
 if __name__ == "__main__":
