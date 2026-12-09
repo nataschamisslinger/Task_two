@@ -27,7 +27,7 @@ def search(search_text):
     ])
     for token in dict.fromkeys(tokens)
 ])
-     
+    # defines the displayed results, hit.highlight() is important for the txt-displaying 
     with ix.searcher(weighting=scoring.TF_IDF()) as searcher:
         results = searcher.search(query, limit=None)
         return [
@@ -35,6 +35,8 @@ def search(search_text):
                 "url": hit["url"],
                 "title": hit["title"],
                 "score": hit.score,
+                "txt_snippet" : hit.highlights("content", top=1)
             }
             for hit in results
         ]
+    

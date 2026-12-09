@@ -10,11 +10,11 @@ ROOT_URL = "https://www.uni-osnabrueck.de/fb8/en/ikw"
 MAX_PAGES = 50  # crawler.py currently treats iteration_depth as a page limit
 INDEX_DIR = Path(__file__).resolve().parent / "indexdir" # find the path to indexdir on your computer
 
-# whoosh schema:
+# whoosh schema: (pls do NOT change content stored again!)
 SCHEMA = Schema(
     url=ID(stored=True),
     title=TEXT(stored=True),
-    content=TEXT,  # searchable, but full text not stored twice
+    content=TEXT(stored=True),  
     word_counts=STORED,
     total_word_count=STORED,
 )

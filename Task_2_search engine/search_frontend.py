@@ -31,12 +31,21 @@ def search():
     query = request.args.get("q", "").strip().lower()
     matches = whoosh_search(query) if query else []
 
-    results_html = "".join(
-    f'<li><a href="{escape(item["url"], quote=True)}">'
-    f'{escape(item["title"])}</a> '
-    f'(Score: {item["score"]:.3f})</li>'
-    for item in matches
+    # this block is for the example txt (and rest), fetches txt_snippet from searchengine
+    result_items = []
+    for item in matches:
+        txt_snippet = item.get("txt_snippet", "")
+        snippet_html = f"<p>{txt_snippet}</p>" if txt_snippet else ""
+
+        # copied the code that was in results_html before here in result_items, is later handed over
+        result_items.append(
+        f'<li><a href="{escape(item["url"], quote=True)}">'
+        f'{escape(item["title"])}</a> '
+        f'(Score: {item["score"]:.3f})'
+        f'{snippet_html}</li>'
     )
+
+    results_html = "".join(result_items)
 
     #return {"results": matches}
     #results_html = "".join(f"<li>{item}</li>" for item in matches)
