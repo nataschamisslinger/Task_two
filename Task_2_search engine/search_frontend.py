@@ -5,7 +5,6 @@ from html import escape
 app = Flask(__name__)
 
 search_words = ["student", "banana", "dragonfruit", "mango"]
-#test
 
 #Startpage with search bar and design elements
 @app.route("/")
@@ -19,8 +18,8 @@ def home():
         <h1 style= "margin:0; color:#000080; font-size:60px;">OsnaSearch</h1>
         <h2>...your search bar of trust!</h2>
         <form action="/search" method="get">
-            <input type="text" name="q" placeholder="Search here..." required style="width:320px; height:38px; paddling:0 32px; font-size:28px">
-            <button type="submit" style="width:66px; height:38px; paddling:0 10px; font-size:28px" >GO!</button>
+            <input type="text" name="q" placeholder="Search here..." required style="width:320px; height:38px; font-size:28px">
+            <button type="submit" style="width:66px; height:38px; font-size:28px" >GO!</button>
         </form>
     </body>    
         """
@@ -40,15 +39,15 @@ def search():
     )
 
     #return {"results": matches}
-    results_html = "".join(f"<li>{item}</li>" for item in matches)
+    #results_html = "".join(f"<li>{item}</li>" for item in matches)
     return f"""
     <head>
     <title>OsnaSearch</title>
     </head>
     <body style="background-color:#E3F4FF">
         <form action="/search" method="get">
-            <input type="text" name="q" placeholder="skanc" required style="width:320px; height:38px; paddling:0 32px; font-size:28px">
-            <button type="submit" style="width:66px; height:38px; paddling:0 10px; font-size:28px" >GO!</button>
+            <input type="text" name="q" placeholder="New search.." required style="width:320px; height:38px; padding:0 32px; font-size:28px">
+            <button type="submit" style="width:66px; height:38px; font-size:28px" >GO!</button>
         </form>
 
         <p>Search results for: <strong>{query}</strong></p>
