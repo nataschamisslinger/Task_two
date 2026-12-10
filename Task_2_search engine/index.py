@@ -20,12 +20,12 @@ SCHEMA = Schema(
 )
 
 
-def build_index(force=False):
+def build_index():
     """Rebuild an existing index or create one with force=True."""
-    if not force: # important that index can be initialized if not 
-        if not INDEX_DIR.is_dir() or not exists_in(str(INDEX_DIR)): #indexdir must already exist
-            raise FileNotFoundError("indexdir not found, please create an index first. You could use: mkdir -p indexdir")
-        print("Existing index found.")
+    #if not force: # important that index can be initialized if not 
+        #if not INDEX_DIR.is_dir() or not exists_in(str(INDEX_DIR)): #indexdir must already exist
+            #raise FileNotFoundError("indexdir not found, please create an index first. You could use: mkdir -p indexdir")
+        #print("Existing index found.")
 
     pages = crawl(ROOT_URL, iteration_depth=MAX_PAGES) # crawl the root url
     if not pages:
