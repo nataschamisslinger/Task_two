@@ -2,6 +2,10 @@ from flask import Flask, request
 from searchengine import search as whoosh_search
 from html import escape
 
+"""This File contains the actual search surface.
+Please run the index.py file first, otherwise you will receive an error note.
+"""
+
 app = Flask(__name__)
 
 search_words = ["student", "banana", "dragonfruit", "mango"]
@@ -47,8 +51,7 @@ def search():
 
     results_html = "".join(result_items)
 
-    #return {"results": matches}
-    #results_html = "".join(f"<li>{item}</li>" for item in matches)
+   
     return f"""
     <head>
     <title>OsnaSearch</title>

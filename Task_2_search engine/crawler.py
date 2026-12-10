@@ -1,10 +1,10 @@
 import re
 from collections import Counter
-
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin
-#test, teeeest
+
+""" This File contains the crawler. The crawler is runned in index.py. """
 
 def crawl(root, iteration_depth=5) -> dict:
     agenda = [root] # what to crawl next
@@ -66,5 +66,4 @@ def crawl(root, iteration_depth=5) -> dict:
 #test:
 #crawl("https://www.uni-osnabrueck.de/fb8/en/ikw")
 
-#all the found links need to ge added to the agenda ONCE
-#--> some kind of check necessary --> pages_seen √
+

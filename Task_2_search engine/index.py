@@ -1,10 +1,12 @@
 """Build and reuse a Whoosh index for one fixed website."""
 from pathlib import Path
-
 from whoosh.fields import ID, STORED, TEXT, Schema
 from whoosh.index import create_in, exists_in
-
 from crawler import crawl
+
+""" This File creates a new  index in your local indexdir every time it is runned.
+Caution: indexdir must be created beforehand (README.md)."""
+
 
 ROOT_URL = "https://www.uni-osnabrueck.de/fb8/en/ikw"
 MAX_PAGES = 50  # crawler.py currently treats iteration_depth as a page limit
@@ -19,9 +21,9 @@ SCHEMA = Schema(
     total_word_count=STORED,
 )
 
-
+# I changed the force-part bc it results in issues (left it here for clarification -natascha)
 def build_index():
-    """Rebuild an existing index or create one with force=True."""
+    #"""Rebuild an existing index or create one with force=True."""
     #if not force: # important that index can be initialized if not 
         #if not INDEX_DIR.is_dir() or not exists_in(str(INDEX_DIR)): #indexdir must already exist
             #raise FileNotFoundError("indexdir not found, please create an index first. You could use: mkdir -p indexdir")

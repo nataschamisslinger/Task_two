@@ -1,13 +1,14 @@
-"""Search the saved Whoosh index without crawling again."""
+
 from whoosh import scoring
 from whoosh.index import open_dir
 from whoosh.query import And, Or, Term
-
 from index import INDEX_DIR
 
+"""This File contains the search-algorithm.
+Search the saved Whoosh index without crawling again. 
+Return matching pages sorted by descending TF-IDF score."""
 
 def search(search_text):
-    """Return matching pages sorted by descending TF-IDF score."""
     if not search_text.strip():
         return []
 
