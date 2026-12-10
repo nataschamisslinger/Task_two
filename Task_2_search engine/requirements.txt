@@ -1,4 +1,4 @@
-flask
-whoosh
+Flask
+Whoosh
 BeautifulSoup4
 requests
